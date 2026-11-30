@@ -524,7 +524,7 @@ var DAY=864e5, MIN=6e4;
 var WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 var MO=['January','February','March','April','May','June','July','August','September','October','November','December'];
 // Colors Google Calendar uses when an event has its own color
-var GCOL={1:'#7986cb',2:'#33b679',3:'#8e24aa',4:'#e67c73',5:'#f6bf26',6:'#f4511e',7:'#039be5',8:'#8a8f98',9:'#3f51b5',10:'#0b8043',11:'#d50000'};
+var GCOL={1:'#7986cb',2:'#33b679',3:'#8e24aa',4:'#e67c73',5:'#f6bf26',6:'#f4511e',7:'#039be5',8:'#616161',9:'#3f51b5',10:'#0b8043',11:'#d50000'};
 var ACCENTS=['#5b8cff','#0a84ff','#30b0c7','#30d158','#ff9f0a','#ff6482','#bf5af2','#8e8e93'];
 
 /* ---------- iPhone home-screen app: fill the whole screen ----------
@@ -573,7 +573,7 @@ window.addEventListener('pageshow',function(){setTimeout(settle,120)});
 document.addEventListener('focusout',function(){setTimeout(settle,180)});
 
 /* ---------- Settings ---------- */
-var APP_VERSION='glance-12';
+var APP_VERSION='glance-13';
 var DEF={v:3,mode:'auto',accent:'#5b8cff',glass:60,radius:22,weekStart:0,h24:false,winStart:7,winEnd:23,updatedAt:0,
   // Together tab: your name as Irina sees it, sharing on/off, look-ahead in weeks, shortest hang in hours,
   // hang hours, the hour she's up again after a night shift (0 = off), how far ahead your schedule is set
@@ -687,7 +687,8 @@ function typeOf(e){
   }
   return null;
 }
-function colorOf(e){var t=typeOf(e);return t?t.color:(GCOL[e.colorId]||S.accent)}
+// A color set on the event in Google Calendar wins. Title words color everything else (glance-13).
+function colorOf(e){if(GCOL[e.colorId])return GCOL[e.colorId];var t=typeOf(e);return t?t.color:S.accent}
 
 function dayEvents(d0){
   var a=d0.getTime(), b=addD(d0,1).getTime(), timed=[], all=[], notes=[];
@@ -1332,9 +1333,9 @@ function renderSettings(){
   var seen={}, hits={}, loose=[];
   EV.forEach(function(e){
     if(seen[e.title])return; seen[e.title]=1;
-    var ty=typeOf(e); if(ty)(hits[ty.id]||(hits[ty.id]=[])).push(e.title); else loose.push(e.title);
+    var ty=typeOf(e); if(ty)(hits[ty.id]||(hits[ty.id]=[])).push(e.title); else if(!GCOL[e.colorId])loose.push(e.title);
   });
-  h+='<div class="sec"><h4>Event Colors</h4><p class="hint" style="margin:0 4px 10px">Glance picks an event\'s color by looking for words in its title. It checks these from the top down and uses the first one that fits.</p>'+
+  h+='<div class="sec"><h4>Event Colors</h4><p class="hint" style="margin:0 4px 10px">If you set a color on an event in Google Calendar, Glance uses that. Everything else gets its color from words in its title: Glance checks these from the top down and uses the first one that fits.</p>'+
     '<div class="box" id="types">'+S.types.map(function(t,i){
     var m=hits[t.id]||[], show=t.show||'card';
     return '<div class="type" data-i="'+i+'"><div class="a"><input type="color" value="'+esc(t.color)+'" data-f="color" aria-label="Color"><input type="text" class="nm" value="'+esc(t.name)+'" data-f="name" placeholder="Name" aria-label="Name">'+

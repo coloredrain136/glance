@@ -19,7 +19,7 @@
 // only counted on days that have something timed (same as the Week screen's rail).
 const G = require('./_lib/glance');
 
-const VERSION = 'glance-12';
+const VERSION = 'glance-13';
 const MIN = 60000;
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -158,7 +158,7 @@ module.exports = async (req, res) => {
         s: ev.allDay ? G.dayStartUTC(ev.start).getTime() : Date.parse(ev.start),
         e: ev.allDay ? G.dayStartUTC(ev.end).getTime() : Date.parse(ev.end),
         show: ty ? (ty.show === 'note' ? 'note' : ty.show === 'hide' ? 'hide' : 'card') : 'card',
-        color: (ty && ty.color) || G.GCOL[ev.colorId] || S.accent,
+        color: G.GCOL[ev.colorId] || (ty && ty.color) || S.accent, // Google's own event color wins (glance-13)
         payday: !!(ty && ty.show === 'note' && /pay/i.test((ty.name || '') + ' ' + (ty.words || []).join(' ')))
       };
     }).map((e) => { if (!(e.e >= e.s)) e.e = e.s; return e; });

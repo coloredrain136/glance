@@ -6,7 +6,9 @@
 //         appearance:{ mode:'auto'|'dark'|'light', accent, h24 }, window:{ start, end },
 //         days:[ 7 days starting today: { date, weekday, day, month, is_today,
 //                free_ms, free_text, none_text,
-//                events:[{ title, color, when, start_label, s, e, next, past }],   timed, in time order
+//                events:[{ title, color, when, start_label, s, e, next, past, overlap, overlaps }],   timed, in time order
+//                       overlap: true when it shares time with another timed event (glance-15, same rule as the app's ⚠️);
+//                       overlaps: [{ title, when }] of what it runs into
 //                all_day:[{ title, color }], notes:[{ title, color }],              notes = day notes (Payday)
 //                timeline:[ {kind:'event', ...event} | {kind:'free', text, a, b, live, past} ] } ],
 //         next_payday:{ date, title, in_days } | null,
@@ -19,7 +21,7 @@
 // only counted on days that have something timed (same as the Week screen's rail).
 const G = require('./_lib/glance');
 
-const VERSION = 'glance-14';
+const VERSION = 'glance-15';
 const MIN = 60000;
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -73,7 +75,9 @@ function planDay(date, today, events, S, now) {
     const ev = {
       title: e.title, color: e.color, when,
       start_label: e.s < a ? 'Until ' + fS(e.e, true, S.h24) : fS(e.s, true, S.h24),
-      s: e.s, e: e.e, past: isToday && e.e <= now, next: false
+      s: e.s, e: e.e, past: isToday && e.e <= now, next: false,
+      overlap: !!(e.ov && e.ov.length),
+      overlaps: (e.ov || []).map((o) => ({ title: o.title, when: fSRange(o.s, o.e, S.h24) }))
     };
     if (isToday && !nextDone && e.e > now) { ev.next = true; nextDone = true; }
     out.push(ev);
@@ -162,6 +166,16 @@ module.exports = async (req, res) => {
         payday: !!(ty && ty.show === 'note' && /pay/i.test((ty.name || '') + ' ' + (ty.words || []).join(' ')))
       };
     }).map((e) => { if (!(e.e >= e.s)) e.e = e.s; return e; });
+
+    // Overlaps (glance-15): same rule as the app's ⚠️. Timed events that share time (touching ends don't count);
+    // all-day, Day Note and Hidden events are skipped.
+    const timedOnly = events.filter((e) => !e.allDay && e.e > e.s && e.show === 'card').sort((x, y) => x.s - y.s);
+    for (let i = 0; i < timedOnly.length; i++) {
+      for (let j = i + 1; j < timedOnly.length && timedOnly[j].s < timedOnly[i].e; j++) {
+        const x = timedOnly[i], y = timedOnly[j];
+        (x.ov || (x.ov = [])).push(y); (y.ov || (y.ov = [])).push(x);
+      }
+    }
 
     const days = [];
     for (let i = 0; i < 7; i++) days.push(planDay(G.addDays(today, i), today, events, S, now));

@@ -1,6 +1,6 @@
 # Glance
 
-Read-only display for one Google Calendar. Google Calendar stays the source of truth.
+Display for one Google Calendar, plus Add / Change by words (from glance-9). Google Calendar stays the source of truth.
 
 ## Files
 | File | What it is |
@@ -10,8 +10,9 @@ Read-only display for one Google Calendar. Google Calendar stays the source of t
 | `api/settings.js` | Vercel function. Checks the passcode, then reads/writes settings in Supabase |
 | `api/share.js` | Vercel function. Gives Nova Joe's schedule for the Together tab (needs the shared key) |
 | `api/partner.js` | Vercel function. Reads Irina's schedule from Nova for the Together tab |
+| `api/assist.js` | Vercel function. Add / Change by words: Gemini (free tier, with a built-in no-AI fallback) reads what Joe typed or dictated against the calendar and proposes adds, moves and deletes (`mode:'parse'`); nothing is written until he taps the button on the preview (`mode:'apply'`). Only touches one occurrence of a repeating event |
 | `api/widget.js` | Vercel function. Read-only feed for Pocket's iPhone widgets: 7 days of events, free time, day notes, next payday (needs `GLANCE_WIDGET_KEY`) |
-| `version.json` | Current build (`glance-8`), checked after each deploy |
+| `version.json` | Current build (`glance-9`), checked after each deploy. The app shows "Update Ready · Tap to Reload" when it changes, and `/api/assist` refuses writes from an older open page |
 | `api/_lib/glance.js` | Shared helpers for the functions (not a route) |
 | `supabase/schema.sql` | Run once in the Supabase SQL editor (Loop's project). Creates `glance_settings` |
 | `manifest.webmanifest`, icons | Home-screen app setup |
@@ -28,14 +29,16 @@ Read-only display for one Google Calendar. Google Calendar stays the source of t
 | `SHARE_KEY` | Together tab. A long random secret, exactly the same in Glance and Nova |
 | `PARTNER_URL` | Together tab. Nova's web address, e.g. `https://nova-xxxx.vercel.app` |
 | `GLANCE_WIDGET_KEY` | Widget feed. A long random secret; the same value goes in the iPhone keychain as `glance_widget_key` (Pocket's Scriptable script asks for it) |
+| `GLANCE_GEMINI_KEY` | Optional. Add / Change's smart reader: a free Gemini API key (aistudio.google.com). Without it, or if Gemini is over its free limit or down, the built-in reader (`api/_lib/basic-parse.js`) handles clean phrasing. Optional `GLANCE_AI_MODEL` (default `gemini-flash-lite-latest`; if that name isn't served, a free Flash-Lite model is picked automatically) |
 | `TIMEZONE` | Optional. Defaults to `America/Detroit` |
 
 **Env var changes need a manual Redeploy in Vercel.**
 
 ## How Google access works
-A service account is a robot Google account with its own email address. The calendar is
-shared with that address as "See all event details", so it can read and nothing else.
-There's no sign-in screen and nothing expires.
+A service account is a robot Google account with its own email address. Since glance-9 the calendar is
+shared with that address as "Make changes to events", so Add / Change can write. Everything except
+`api/assist.js` still asks Google for the read-only scope. There's no sign-in screen and nothing expires.
+If the share is still "See all event details", reading works and Add shows how to fix the share.
 
 ## Together tab
 Glance and Nova each expose `GET /api/share?from=YYYY-MM-DD&to=YYYY-MM-DD` (header `x-share-key`), and each

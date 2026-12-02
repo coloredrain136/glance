@@ -36,5 +36,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/assist.js": {
+      "maxDuration": 30
+    }
+  }
 }

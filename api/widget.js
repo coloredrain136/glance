@@ -1,4 +1,4 @@
-// Glance — widget feed (glance-8). Read-only. Pocket's Scriptable widgets call this.
+// Glance — widget feed (glance-8, version from _lib). Read-only. Pocket's Scriptable widgets call this.
 //
 //   GET /api/widget                       header x-glance-widget-key: <GLANCE_WIDGET_KEY>  (or ?key=)
 //
@@ -17,7 +17,7 @@
 // only counted on days that have something timed (same as the Week screen's rail).
 const G = require('./_lib/glance');
 
-const VERSION = 'glance-8';
+const VERSION = G.VERSION;
 const MIN = 60000;
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

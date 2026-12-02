@@ -89,12 +89,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .dock{position:absolute;left:0;right:0;bottom:max(12px,calc(var(--safe-b) - 8px));z-index:5;display:flex;justify-content:center;align-items:center;gap:10px;padding:0 var(--sp-4);pointer-events:none}
 .dock>*{pointer-events:auto;--blur:24px;--glass-a:.86}
 .tabs{display:flex;gap:2px;padding:4px;border-radius:999px}
-.tab{width:68px;height:52px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--ink-2);
+.tab{width:56px;height:52px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--ink-2);
   transition:background var(--fast),color var(--fast),transform var(--fast) var(--ease)}
 .tab svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .tab:active{transform:scale(.93)}
+
+@media (min-width:428px){.tab{width:60px}}
+@media (min-width:460px){.tab{width:66px}}
 @media (min-width:900px){.tab{width:80px}}
 .tab.on{background:color-mix(in srgb,var(--accent) 24%,transparent);color:var(--ink)}
+.tab.addt{color:var(--accent)}.tab.addt svg{stroke:var(--accent);stroke-width:2.2}
 .tab.on svg{stroke:var(--accent)}
 #todayBtn{width:60px;height:60px;flex:none;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;
   transition:transform var(--fast) var(--ease),opacity var(--med)}
@@ -413,6 +417,79 @@ select,input[type=text],input[type=password]{font:inherit;color:var(--ink);backg
 .act:first-child{border-top:0}.act.danger{color:#ff453a}
 .hint{margin:var(--sp-2) var(--sp-1) 0;font-size:13px;color:var(--ink-3);line-height:1.4}
 
+/* ---------- iPhone Duo ----------
+   Inner screen (~626 wide, close to square): use the width instead of a centered phone column.
+   Turned sideways (~890 x 626) it keeps these rows; seven columns (900+, Mac/PC) were too cramped there.
+   Outer screen (~466 x 678) and sideways: short, so the top and the week rows get a little tighter. */
+@media (min-width:600px) and (max-width:899px){
+  #app{max-width:none}
+  header.top{padding-left:var(--sp-5);padding-right:var(--sp-5)}
+  #weekScroll,#dayScroll,#agenda,#tgScroll{padding-left:var(--sp-5);padding-right:var(--sp-5)}
+  .strip,.mwrap{margin-left:var(--sp-5);margin-right:var(--sp-5)}
+  .wl{width:96px}
+  .ev{flex-basis:calc(33.3% - 4px)}
+  .cell{height:64px}.cell .num{font-size:19px}
+  #dayBody,#tgBody{max-width:680px;margin:0 auto}
+  .sheet{max-width:640px}
+}
+@media (max-height:720px) and (max-width:899px){
+  header.top{padding-top:4px;min-height:40px}
+  #titleBtn{min-height:40px}#titleBtn h1{font-size:25px}
+  #weekScroll{padding-top:8px}
+  #weekBody{gap:4px}
+  .wrow{padding:4px 5px 4px 0}
+  .ev{padding:4px 9px 4px 15px}
+  .cell{height:44px}
+  .dayhead h2{font-size:30px}
+}
+
+/* ---------- Add / Change by words ---------- */
+#add{top:0;bottom:auto;border-radius:0 0 calc(var(--r) + 6px) calc(var(--r) + 6px);transform:translateY(-105%);
+  padding:calc(var(--safe-t) + var(--sp-3)) var(--sp-5) var(--sp-4);max-height:92%}
+#add.on{transform:none}
+#add .grab{margin:var(--sp-3) auto 0}
+.ahd{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3)}
+.ahd h3{margin:0}
+.ahd .pill{color:var(--accent);flex:none}
+#addText{display:block;width:100%;margin-top:var(--sp-3);min-height:88px;resize:none;font:17px/1.4 var(--font);color:var(--ink);
+  background:var(--card);border:1px solid var(--stroke);border-radius:var(--r-sm);padding:12px 14px;-webkit-user-select:text;user-select:text}
+#addText:focus{outline:2px solid var(--accent);outline-offset:0}
+.abar{display:flex;gap:var(--sp-2);margin-top:var(--sp-3)}
+.abar .pill{height:46px;font-size:15px;gap:6px}
+.abar .go{flex:1}
+.go{background:var(--accent);color:#fff;border-radius:999px;font-weight:700}
+.go:disabled{opacity:.55}
+#talkBtn.on{background:#ff453a;color:#fff;border-color:transparent}
+#talkBtn.on svg{animation:pulse 1s ease-in-out infinite}
+.ahint{margin:var(--sp-3) 2px 0;font-size:13.5px;line-height:1.5;color:var(--ink-3)}
+.ahint b{color:var(--ink-2);font-weight:600}
+.aq{margin-top:var(--sp-3);padding:10px 14px;border-radius:var(--r-sm);font-size:14.5px;line-height:1.4;
+  background:color-mix(in srgb,#ff9f0a 12%,var(--card));border:1px solid color-mix(in srgb,#ff9f0a 40%,transparent)}
+.anote{margin:6px 2px 0;font-size:12.5px;line-height:1.4;color:var(--ink-3)}
+.said{margin:var(--sp-3) 2px var(--sp-1);font-size:14px;color:var(--ink-2);font-style:italic;overflow-wrap:anywhere}
+.pvs{display:flex;flex-direction:column;gap:var(--sp-2);margin-top:var(--sp-3)}
+.pv{position:relative;padding:12px 44px 12px 22px;border-radius:var(--r-sm);
+  background:color-mix(in srgb,var(--c) var(--tint),var(--card));border:1px solid color-mix(in srgb,var(--c) 22%,var(--stroke))}
+.pv::before{content:"";position:absolute;left:8px;top:12px;bottom:12px;width:4px;border-radius:4px;background:var(--c)}
+.pv .op{display:inline-block;margin-bottom:5px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;color:#fff;background:var(--oc)}
+.pv .t{font-weight:600;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+.pv.del .t{text-decoration:line-through;text-decoration-color:color-mix(in srgb,#ff453a 70%,transparent)}
+.pv .w{margin-top:3px;font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.pv .was{margin-top:2px;font-size:13px;color:var(--ink-3);text-decoration:line-through}
+.pv .sm{margin-top:3px;font-size:13px;color:var(--ink-3)}
+.pv .cl{margin-top:6px;font-size:13px;font-weight:600;color:#ff9f0a}
+.pv .x{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;background:var(--hair);color:var(--ink-2);font-size:14px}
+.big{width:100%;height:52px;margin-top:var(--sp-4);font-size:16px}
+.big.red{background:#ff453a}
+.aerr{margin-top:var(--sp-3)}
+.dact{display:flex;gap:var(--sp-2);margin-top:var(--sp-4)}
+.dact .pill{flex:1;height:46px;font-size:15px;color:var(--accent)}
+.dact .danger{color:#ff453a}
+.dact .armed{background:#ff453a;color:#fff;border-color:transparent}
+#upd{position:absolute;left:50%;top:calc(var(--safe-t) + 30px);z-index:55;transform:translate(-50%,-140%);opacity:0;transition:transform var(--med) var(--ease),opacity var(--med);
+  padding:10px 16px;border-radius:999px;font-size:14px;font-weight:700;color:var(--accent);white-space:nowrap}
+#upd.on{transform:translate(-50%,0);opacity:1}
+
 /* ---------- Lock + toast ---------- */
 #lock{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:var(--sp-5);background:var(--bg)}
 #lock form{width:100%;max-width:320px;padding:var(--sp-5);border-radius:var(--r);text-align:center}
@@ -461,6 +538,7 @@ select,input[type=text],input[type=password]{font:inherit;color:var(--ink);backg
       <button class="tab" data-tab="week"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="6" rx="2.5"/><rect x="3.5" y="14" width="17" height="6" rx="2.5"/></svg>Week</button>
       <button class="tab" data-tab="month"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4"/></svg>Month</button>
       <button class="tab" data-tab="together"><svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg>Together</button>
+      <button class="tab addt" data-tab="add"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg>Add</button>
       <button class="tab" data-tab="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg>Settings</button>
     </div>
     <button class="glass" id="todayBtn" aria-label="Go to today"><small>Today</small><b id="todayNum"></b></button>
@@ -470,6 +548,8 @@ select,input[type=text],input[type=password]{font:inherit;color:var(--ink);backg
 <div class="scrim" id="scrim"></div>
 <div class="sheet glass" id="detail" aria-hidden="true"></div>
 <div class="sheet glass" id="settings" aria-hidden="true"></div>
+<div class="sheet glass" id="add" aria-hidden="true"></div>
+<button class="glass" id="upd" type="button">Update Ready · Tap to Reload</button>
 
 <div id="lock" hidden>
   <form class="glass" id="lockForm">
@@ -526,9 +606,12 @@ window.addEventListener('resize',fitH);
 window.addEventListener('orientationchange',function(){setTimeout(settle,250)});
 window.addEventListener('pageshow',function(){setTimeout(settle,120)});
 document.addEventListener('focusout',function(){setTimeout(settle,180)});
+// iPhone Duo: folding or unfolding swaps screens, so the screen size changes under the page. Measure again.
+var scrKey=screen.width+'x'+screen.height;
+window.addEventListener('resize',function(){var k=screen.width+'x'+screen.height;if(k!==scrKey){scrKey=k;healDead=false;setTimeout(settle,250)}});
 
 /* ---------- Settings ---------- */
-var APP_VERSION='glance-8';
+var APP_VERSION='glance-9';
 var DEF={v:3,mode:'auto',accent:'#5b8cff',glass:60,radius:22,weekStart:0,h24:false,winStart:7,winEnd:23,updatedAt:0,
   // Together tab: your name as Irina sees it, sharing on/off, look-ahead in weeks, shortest hang in hours,
   // hang hours, the hour she's up again after a night shift (0 = off), how far ahead your schedule is set
@@ -677,10 +760,11 @@ function marksHtml(d){var m=marks[key(d)]||[];return '<span class="marks">'+m.ma
 /* ---------- Server ---------- */
 var KEY=(function(){try{return localStorage.getItem('glance.key')||''}catch(e){return ''}})();
 function api(path,opt){
-  opt=opt||{}; opt.headers={'x-glance-key':KEY,'Content-Type':'application/json'};
+  opt=opt||{}; opt.headers={'x-glance-key':KEY,'x-glance-version':APP_VERSION,'Content-Type':'application/json'};
   return fetch(path,opt).then(function(r){
     return r.json().catch(function(){return {}}).then(function(j){
       if(r.status===401){lock('Wrong passcode. Try again.');throw new Error('locked')}
+      if(r.status===409&&j.error==='old_version'){showUpdate();var o=new Error(j.message);o.server=true;throw o}
       if(!r.ok){var e=new Error(j.message||('Server error '+r.status));e.server=true;throw e}
       return j;
     });
@@ -1198,6 +1282,7 @@ $('todayBtn').onclick=function(){if(view==='together'){view='week';wk=null;sel=t
 document.querySelector('.tabs').addEventListener('click',function(ev){
   var t=ev.target.closest('.tab'); if(!t)return;
   if(t.dataset.tab==='settings'){renderSettings();return openSheet('settings')}
+  if(t.dataset.tab==='add')return openAdd('');
   if(t.dataset.tab==='together'&&view==='together'){$('tgScroll').scrollTo({top:0,behavior:'smooth'});return}
   view=t.dataset.tab; wk=null; render(); // Week also works as "back" from a single day
   if(view==='together'){$('tgScroll').scrollTop=0;fetchPartner(false)}
@@ -1238,12 +1323,14 @@ function openDetail(id){
   $('detail').innerHTML='<div class="grab"></div><span class="tag" style="--c:'+c+'">'+esc(t?t.name:(e.calendar||'Event'))+'</span><h3>'+esc(e.title)+'</h3>'+
     '<div class="row"><span class="k">When</span><span class="v">'+when+'<small>'+sub+'</small></span></div>'+
     (e.location?'<div class="row"><span class="k">Where</span><span class="v">'+esc(e.location)+'</span></div>':'')+
-    (notes?'<div class="row"><span class="k">Notes</span><span class="v">'+esc(notes)+'</span></div>':'');
+    (notes?'<div class="row"><span class="k">Notes</span><span class="v">'+esc(notes)+'</span></div>':'')+
+    '<div class="dact"><button class="pill glass" data-chg="'+esc(e.id)+'">Change</button><button class="pill glass danger" data-delev="'+esc(e.id)+'">'+(e.repeats?'Delete This One':'Delete')+'</button></div>'+
+    '<div id="detErr"></div>';
   openSheet('detail');
 }
 $('dayBody').addEventListener('click',function(ev){var b=ev.target.closest('[data-id]');if(b)openDetail(b.dataset.id)});
 function openSheet(id){$('scrim').classList.add('on');$(id).classList.add('on');$(id).setAttribute('aria-hidden','false');$(id).scrollTop=0}
-function closeSheets(){$('scrim').classList.remove('on');['detail','settings'].forEach(function(id){$(id).classList.remove('on');$(id).setAttribute('aria-hidden','true')})}
+function closeSheets(){$('scrim').classList.remove('on');if(talking)talkStop();var f=document.activeElement;if(f&&f.id==='addText')f.blur();['detail','settings','add'].forEach(function(id){$(id).classList.remove('on');$(id).setAttribute('aria-hidden','true')})}
 $('scrim').onclick=closeSheets;
 (function(){var y0=null,el=$('detail');
   el.addEventListener('touchstart',function(ev){y0=el.scrollTop<=0?ev.touches[0].clientY:null},{passive:true});
@@ -1263,12 +1350,174 @@ $('detail').addEventListener('click',function(ev){
   var b=ev.target.closest('button'); if(!b)return;
   if(b.dataset.y){pickY+=+b.dataset.y;return renderPicker()}
   if(b.dataset.jump){closeSheets();return go(today)}
+  if(b.dataset.chg)return changeEvent(b.dataset.chg);
+  if(b.dataset.delev)return deleteEvent(b);
   if(b.dataset.openday){closeSheets();sel=new Date(localDate(b.dataset.openday));view='day';wk=null;return render()}
   if(b.dataset.m!==undefined){
     var m=+b.dataset.m, d=(pickY===today.getFullYear()&&m===today.getMonth())?today:new Date(pickY,m,1);
     closeSheets(); if(view==='day')view='month'; wk=null; go(d,d>sel?1:-1);
   }
 });
+
+/* ---------- Add / Change by words ----------
+   Type or dictate. /api/assist has Gemini (or the built-in reader) read it against the calendar and send back proposed changes.
+   Nothing is written until the button under the preview is tapped. Google Calendar stays the source of
+   truth, so Muse, Siri, Nova and the widgets all see the change. */
+var A={text:'',phase:'compose',actions:[],question:'',summary:'',errs:[],note:''};
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec=null, talking=false;
+var MIC='<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
+function focusDay(){return view==='day'||view==='month'?key(sel):null}
+function openAdd(text){
+  A={text:text||'',phase:'compose',actions:[],question:'',summary:'',errs:[],note:''};
+  renderAdd(); openSheet('add');
+  var t=$('addText'); if(t){t.focus();try{t.setSelectionRange(t.value.length,t.value.length)}catch(e){}} // in the tap, so the keyboard comes up
+}
+function opOf(a){
+  if(a.op==='add')return ['Add','#30d158'];
+  if(a.op==='delete')return ['Delete','#ff453a'];
+  var moved=a.before&&(a.before.start!==a.start||a.before.end!==a.end), renamed=a.before&&a.before.title!==a.title;
+  return [moved&&!renamed?'Move':'Change','var(--accent)'];
+}
+function pvWhen(st,en,allDay){
+  var s=TG.parse(st), e=TG.parse(en);
+  if(isNaN(s))return '';
+  if(allDay){var last=addD(new Date(e),-1);return longDate(s)+(isNaN(e)||same(new Date(s),last)?'':' – '+longDate(last.getTime()))+' · All Day'}
+  return longDate(s)+' · '+(same(new Date(s),new Date(e))?fRange(s,e):fT(s)+' – '+longDate(e)+', '+fT(e));
+}
+function ruleText(r){ // "RRULE:FREQ=WEEKLY;BYDAY=TU,TH" -> "Repeats Every Tuesday and Thursday"
+  var p={}; r.replace(/^RRULE:/,'').split(';').forEach(function(x){var kv=x.split('=');p[kv[0]]=kv[1]||''});
+  var DN={SU:0,MO:1,TU:2,WE:3,TH:4,FR:5,SA:6}, n=+(p.INTERVAL||1);
+  var days=(p.BYDAY||'').split(',').map(function(d){return WD[DN[d.slice(-2)]]}).filter(Boolean);
+  var unit={DAILY:'Day',WEEKLY:'Week',MONTHLY:'Month',YEARLY:'Year'}[p.FREQ]||'Time';
+  var t=p.FREQ==='WEEKLY'&&days.length?'Repeats Every '+(n>1?'Other ':'')+days.join(' and '):'Repeats Every '+(n>2?n+' '+unit+'s':(n===2?'Other ':'')+unit);
+  if(p.COUNT)t+=' · '+p.COUNT+' Times';
+  if(/^\d{8}/.test(p.UNTIL||''))t+=' · Until '+MO[+p.UNTIL.slice(4,6)-1].slice(0,3)+' '+(+p.UNTIL.slice(6,8));
+  return t;
+}
+function applyLabel(){
+  var n=A.actions.length, ops=A.actions.map(function(a){return a.op});
+  if(ops.every(function(o){return o==='add'}))return n>1?'Add '+n+' Events':'Add to Calendar';
+  if(ops.every(function(o){return o==='delete'}))return n>1?'Delete '+n+' Events':'Delete Event';
+  if(n===1)return opOf(A.actions[0])[0]==='Move'?'Move Event':'Save Change';
+  return 'Save '+n+' Changes';
+}
+function renderAdd(){
+  var h='<div class="ahd"><h3>Add or Change</h3><button class="pill glass" id="addClose">Cancel</button></div>', think=A.phase==='think';
+  if(A.phase==='compose'||think){
+    h+='<textarea id="addText" rows="3" enterkeyhint="go" autocapitalize="sentences" placeholder="Pickleball Thursday 6 to 8 at the Fenton club"'+(think?' disabled':'')+'>'+esc(A.text)+'</textarea>'+
+      '<div class="abar">'+(SR?'<button class="pill glass'+(talking?' on':'')+'" id="talkBtn">'+MIC+(talking?'Listening…':'Talk')+'</button>':'')+
+      '<button class="pill go" id="readBtn"'+(think?' disabled':'')+'>'+(think?'Reading…':'Read It')+'</button></div>';
+    if(A.question)h+='<div class="aq">'+esc(A.question)+'</div>'+(A.note?'<p class="anote">'+esc(A.note)+'</p>':'');
+    else if(!think)h+='<p class="ahint">Type it, or tap the mic on the keyboard and say it. Like <b>gym tomorrow at 6</b>, <b>move pickleball to 7</b>, or <b>cancel Friday\'s workout</b>. You\'ll see it before anything changes.</p>';
+  }else{
+    h+='<div class="said">“'+esc(A.text)+'”</div>'+(A.note?'<p class="anote">'+esc(A.note)+' Double-check it.</p>':'')+'<div class="pvs">';
+    A.actions.forEach(function(a,i){
+      var o=opOf(a), ty=typeOf({title:a.title}), c=ty?ty.color:S.accent, b=a.before;
+      var moved=b&&a.op==='change'&&(b.start!==a.start||b.end!==a.end);
+      h+='<div class="pv'+(a.op==='delete'?' del':'')+'" style="--c:'+c+';--oc:'+o[1]+'"><span class="op">'+o[0]+'</span>'+
+        '<div class="t">'+esc(a.title)+'</div><div class="w">'+pvWhen(a.start,a.end,a.all_day)+'</div>'+
+        (moved?'<div class="was">Was '+pvWhen(b.start,b.end,b.all_day)+'</div>':'')+
+        (b&&a.op==='change'&&b.title!==a.title?'<div class="was">Was “'+esc(b.title)+'”</div>':'')+
+        (a.location?'<div class="sm">'+esc(a.location)+'</div>':'')+
+        (a.repeat?'<div class="sm">'+esc(ruleText(a.repeat))+'</div>':'')+
+        (a.repeats&&a.op!=='add'?'<div class="sm">Repeating Event · Just This One</div>':'')+
+        ((a.clashes||[]).length?'<div class="cl">Overlaps '+a.clashes.map(function(x){return esc(x.title)+' '+fSRange(TG.parse(x.start),TG.parse(x.end))}).join(', ')+'</div>':'')+
+        '<button class="x" data-rm="'+i+'" aria-label="Leave this one out">✕</button></div>';
+    });
+    h+='</div>';
+    if(A.question)h+='<div class="aq">'+esc(A.question)+'</div>';
+    A.errs.forEach(function(m){h+='<div class="notice aerr">'+esc(m)+'</div>'});
+    var allDel=A.actions.every(function(a){return a.op==='delete'});
+    h+='<button class="go big'+(allDel?' red':'')+'" id="applyBtn"'+(A.phase==='save'?' disabled':'')+'>'+(A.phase==='save'?'Saving…':applyLabel())+'</button>'+
+      '<button class="jump" id="editBtn" style="margin-top:6px">Change Words</button>';
+  }
+  $('add').innerHTML=h+'<div class="grab"></div>';
+}
+function readIt(){
+  var t=$('addText'); if(t)A.text=t.value.trim();
+  if(!A.text){if(t)t.focus();return}
+  if(t)t.blur();
+  A.phase='think'; A.question=''; renderAdd();
+  api('/api/assist',{method:'POST',body:JSON.stringify({mode:'parse',text:A.text,focus:focusDay()})}).then(function(j){
+    A.actions=j.actions||[]; A.question=j.question||''; A.summary=j.summary||''; A.errs=[]; A.note=j.note||'';
+    A.phase=A.actions.length?'preview':'compose'; renderAdd();
+  }).catch(function(e){
+    if(e.message==='locked')return closeSheets();
+    A.phase='compose'; A.note=''; A.question=e.server?e.message:'Can\'t reach Glance right now. Check your connection and try again.'; renderAdd();
+  });
+}
+function applyIt(){
+  if(!A.actions.length)return;
+  A.phase='save'; A.errs=[]; renderAdd();
+  api('/api/assist',{method:'POST',body:JSON.stringify({mode:'apply',actions:A.actions})}).then(function(j){
+    var res=j.results||[], bad=res.filter(function(r){return !r.ok}), good=res.length-bad.length;
+    if(!bad.length){
+      closeSheets();
+      toast(A.actions.every(function(a){return a.op==='add'})?(good>1?'Added '+good+' Events':'Added to Your Calendar'):A.actions.every(function(a){return a.op==='delete'})?'Deleted':'Calendar Updated');
+      return refresh(true);
+    }
+    // keep the ones that didn't go through so they can be tried again
+    var failed={}; bad.forEach(function(r){failed[r.title]=1});
+    A.actions=A.actions.filter(function(a){return failed[a.title]});
+    A.errs=bad.map(function(r){return r.error}).filter(function(m,i,arr){return arr.indexOf(m)===i});
+    if(good)A.errs.unshift(good+(good>1?' changes':' change')+' went through. The rest didn\'t:');
+    A.phase='preview'; renderAdd(); if(good)refresh(true);
+  }).catch(function(e){
+    if(e.message==='locked')return closeSheets();
+    A.errs=[e.server?e.message:'Can\'t reach Glance right now. Nothing was changed.']; A.phase='preview'; renderAdd();
+  });
+}
+function talkStop(){try{rec&&rec.stop()}catch(e){} }
+function talk(){
+  if(!SR)return;
+  if(talking)return talkStop();
+  var box=$('addText'), base=box&&box.value.trim()?box.value.trim()+' ':'', heard=false;
+  try{rec=new SR()}catch(e){return toast('Use the mic on the keyboard instead')}
+  rec.lang='en-US'; rec.interimResults=true; rec.continuous=false;
+  rec.onresult=function(ev){var t='';for(var i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;heard=!!t.trim();var b=$('addText');if(b)b.value=base+t};
+  rec.onerror=function(ev){toast(ev.error==='not-allowed'||ev.error==='service-not-allowed'?'Mic blocked. Use the keyboard mic':'Didn\'t catch that. Try the keyboard mic')};
+  rec.onend=function(){talking=false;rec=null;if(A.phase!=='compose')return;var b=$('addText');A.text=b?b.value:A.text;renderAdd();if(heard)readIt()};
+  talking=true; A.text=box?box.value:''; renderAdd();
+  try{rec.start()}catch(e){talking=false;renderAdd();toast('Use the mic on the keyboard instead')}
+}
+$('add').addEventListener('click',function(ev){
+  var b=ev.target.closest('button'); if(!b)return;
+  if(b.id==='addClose')return closeSheets();
+  if(b.id==='readBtn')return readIt();
+  if(b.id==='talkBtn')return talk();
+  if(b.id==='applyBtn')return applyIt();
+  if(b.id==='editBtn'){A.phase='compose';A.errs=[];renderAdd();var t=$('addText');if(t)t.focus();return}
+  if(b.dataset.rm!==undefined){A.actions.splice(+b.dataset.rm,1);if(!A.actions.length){A.phase='compose';A.errs=[]}renderAdd()}
+});
+$('add').addEventListener('input',function(ev){if(ev.target.id==='addText')A.text=ev.target.value});
+$('add').addEventListener('keydown',function(ev){if(ev.target.id==='addText'&&ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();readIt()}});
+// From an event's sheet: Change starts a sentence about that event; Delete asks for a second tap.
+function changeEvent(id){
+  var e=EV.filter(function(x){return x.id===id})[0]; if(!e)return;
+  closeSheets();
+  openAdd('Change "'+e.title+'" on '+longDate(e.s)+(e.allDay?'':' at '+fT(e.s))+': ');
+}
+function deleteEvent(b){
+  var e=EV.filter(function(x){return x.id===b.dataset.delev})[0]; if(!e)return;
+  if(b.dataset.arm!=='1'){b.dataset.arm='1';b.classList.add('armed');b.textContent='Tap Again to Delete';return}
+  if(b.disabled)return; b.disabled=true; b.textContent='Deleting…';
+  api('/api/assist',{method:'POST',body:JSON.stringify({mode:'apply',actions:[{op:'delete',id:e.id,title:e.title}]})}).then(function(j){
+    var r=(j.results||[])[0]||{};
+    if(!r.ok)throw Object.assign(new Error(r.error||'Couldn\'t delete it.'),{server:true});
+    closeSheets(); EV=EV.filter(function(x){return x.id!==e.id}); marksV++; render(); toast('Deleted'); refresh(true);
+  }).catch(function(err){
+    if(err.message==='locked')return closeSheets();
+    b.disabled=false; b.dataset.arm=''; b.classList.remove('armed'); b.textContent=e.repeats?'Delete This One':'Delete';
+    $('detErr').innerHTML='<div class="notice" style="margin:12px 0 0">'+esc(err.server?err.message:'Can\'t reach Glance right now. Nothing was deleted.')+'</div>';
+  });
+}
+
+/* ---------- Update ready: a newer build is live ---------- */
+function showUpdate(){$('upd').classList.add('on')}
+$('upd').onclick=function(){location.reload()};
+function checkVersion(){
+  fetch('/version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.version&&j.version!==APP_VERSION)showUpdate()}).catch(function(){});
+}
 
 /* ---------- Settings screen ---------- */
 function seg(name,opts,val){return '<span class="seg" data-seg="'+name+'">'+opts.map(function(o){return '<button data-v="'+o[0]+'" class="'+(String(o[0])===String(val)?'on':'')+'">'+o[1]+'</button>'}).join('')+'</span>'}
@@ -1379,7 +1628,7 @@ var toastT;
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},1800)}
 
 /* ---------- Go ---------- */
-function start(){ render(); refresh(true); pullSettings(); fetchPartner(true); }
+function start(){ render(); refresh(true); pullSettings(); fetchPartner(true); checkVersion(); }
 applySettings();
 if(KEY)start(); else{render();lock('')}
 setInterval(function(){if(!document.hidden)refresh(true)},5*60*1000);
@@ -1389,6 +1638,7 @@ document.addEventListener('visibilitychange',function(){
   if(!same(today,sod(new Date()))){sel=sod(new Date());wk=null}
   if(Date.now()-lastFetch>60*1000){refresh(true);pullSettings()} else render();
   if(view==='together')fetchPartner(false);
+  checkVersion();
 });
 setInterval(function(){if(!document.hidden&&!document.querySelector('.sheet.on'))render()},60*1000);
 })();

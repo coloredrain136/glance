@@ -1,16 +1,21 @@
-// Glance — shared server helpers (glance-8). Files under api/_lib are not routes; Vercel bundles them
+// Glance — shared server helpers (glance-9). Files under api/_lib are not routes; Vercel bundles them
 // into the functions that require them.
 const crypto = require('crypto');
 
 const TZ = process.env.TIMEZONE || 'America/Detroit';
+const VERSION = 'glance-9'; // same as APP_VERSION in index.html and version.json
 
 function safeEqual(a, b) {
   const x = Buffer.from(String(a || '')), y = Buffer.from(String(b || ''));
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 }
 
-/* ---------- Google (read-only service account) ---------- */
-let tokenCache = { token: null, exp: 0 };
+/* ---------- Google (service account) ----------
+   Reading uses the read-only scope. Only api/assist.js asks for the write scope (WRITE), and only
+   works if the calendar is shared with the service account as "Make changes to events". */
+const READ = 'https://www.googleapis.com/auth/calendar.readonly';
+const WRITE = 'https://www.googleapis.com/auth/calendar.events';
+const tokenCache = {};
 
 function loadAccount() {
   const raw = process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
@@ -29,13 +34,15 @@ function calendarIds() {
 
 const b64url = (v) => Buffer.from(v).toString('base64url');
 
-async function getToken(acct) {
+async function getToken(acct, scope) {
+  scope = scope || READ;
   const now = Math.floor(Date.now() / 1000);
-  if (tokenCache.token && tokenCache.exp - 60 > now) return tokenCache.token;
+  const hit = tokenCache[scope];
+  if (hit && hit.exp - 60 > now) return hit.token;
   const head = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
   const body = b64url(JSON.stringify({
     iss: acct.client_email,
-    scope: 'https://www.googleapis.com/auth/calendar.readonly',
+    scope,
     aud: 'https://oauth2.googleapis.com/token',
     iat: now, exp: now + 3600
   }));
@@ -50,7 +57,7 @@ async function getToken(acct) {
   });
   const j = await r.json();
   if (!r.ok || !j.access_token) throw new Error('Google sign-in failed: ' + (j.error_description || j.error || r.status));
-  tokenCache = { token: j.access_token, exp: now + (j.expires_in || 3600) };
+  tokenCache[scope] = { token: j.access_token, exp: now + (j.expires_in || 3600) };
   return j.access_token;
 }
 
@@ -194,6 +201,6 @@ function addDays(s, n) {
 }
 
 module.exports = {
-  TZ, safeEqual, loadAccount, calendarIds, getToken, listEvents, googleError,
+  TZ, VERSION, READ, WRITE, safeEqual, loadAccount, calendarIds, getToken, listEvents, googleError,
   supabase, readSettings, DEFAULT_TYPES, GCOL, typeOf, tgOf, wall, dayStartUTC, localInstant, addDays
 };

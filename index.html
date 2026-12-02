@@ -448,6 +448,9 @@ select,input[type=text],input[type=password]{font:inherit;color:var(--ink);backg
 
 /* ---------- Overlap warning (glance-14) ---------- */
 .ovw{font-style:normal;margin-right:4px;font-size:.9em}
+/* glance-16: red outline on overlapping cards; the card keeps its own color */
+.ev.ov,.card.ov{border-color:#ff453a !important;box-shadow:0 0 0 1px #ff453a inset,0 0 10px color-mix(in srgb,#ff453a 28%,transparent)}
+.ev.ov.past,.card.ov.past{box-shadow:0 0 0 1px #ff453a inset}
 .ovrow .k{color:#ff9f0a}
 
 /* ---------- Lock + toast ---------- */
@@ -577,7 +580,7 @@ window.addEventListener('pageshow',function(){setTimeout(settle,120)});
 document.addEventListener('focusout',function(){setTimeout(settle,180)});
 
 /* ---------- Settings ---------- */
-var APP_VERSION='glance-15';
+var APP_VERSION='glance-16';
 var DEF={v:3,mode:'auto',accent:'#5b8cff',glass:60,radius:22,weekStart:0,h24:false,winStart:7,winEnd:23,updatedAt:0,
   // Together tab: your name as Irina sees it, sharing on/off, look-ahead in weeks, shortest hang in hours,
   // hang hours, the hour she's up again after a night shift (0 = off), how far ahead your schedule is set
@@ -874,7 +877,7 @@ function evCards(P){ // compact tinted cards for one day (week rows + month agen
     }
     var e=it.e;
     var when=e.s<E.a?'until '+fS(e.e,true):(e.e>E.b?'from '+fS(e.s,true):(e.s===e.e?fS(e.s,true):fSRange(e.s,e.e)));
-    h+='<button class="ev'+(P.isToday&&e.e<=now?' past':'')+(e.id===P.nextId?' next':'')+'" data-id="'+esc(e.id)+'" style="--c:'+colorOf(e)+'"><span class="t">'+warn(e)+esc(e.title)+'</span><span class="w">'+when+'</span></button>';
+    h+='<button class="ev'+(P.isToday&&e.e<=now?' past':'')+(e.id===P.nextId?' next':'')+(overlaps()[e.id]?' ov':'')+'" data-id="'+esc(e.id)+'" style="--c:'+colorOf(e)+'"><span class="t">'+warn(e)+esc(e.title)+'</span><span class="w">'+when+'</span></button>';
   });
   if(!E.timed.length)h+='<span class="none">'+(E.all.length?'Nothing Timed':(lastFetch||notice?'Free All Day':'Loading…'))+'</span>';
   return h;
@@ -915,7 +918,7 @@ function renderDay(dir){
       }
       var e=it.e, c=colorOf(e), past=e.e<=now, nx=e.id===nextId, live=nx&&e.s<=now;
       var when=e.s<E.a?'Until '+fT(e.e):(e.e>E.b?fT(e.s)+' – '+fT(e.e)+' '+WD[new Date(e.e).getDay()].slice(0,3):(e.s===e.e?fT(e.s):fRange(e.s,e.e)));
-      h+='<button class="card'+(past?' past':'')+(nx?' next':'')+'" data-id="'+esc(e.id)+'" style="--c:'+c+'">'+
+      h+='<button class="card'+(past?' past':'')+(nx?' next':'')+(overlaps()[e.id]?' ov':'')+'" data-id="'+esc(e.id)+'" style="--c:'+c+'">'+
         (nx?'<span class="tag">'+(live?'Now':'Next')+'</span>':'')+
         '<div class="t">'+warn(e)+esc(e.title)+'</div><div class="w"><span>'+when+'</span>'+(e.e>e.s?'<span>'+fDur(e.e-e.s)+'</span>':'')+'</div>'+
         (e.location?'<div class="loc">'+esc(e.location.split(',')[0])+'</div>':'')+'</button>';

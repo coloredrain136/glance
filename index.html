@@ -446,6 +446,10 @@ select,input[type=text],input[type=password]{font:inherit;color:var(--ink);backg
 .act:first-child{border-top:0}.act.danger{color:#ff453a}
 .hint{margin:var(--sp-2) var(--sp-1) 0;font-size:13px;color:var(--ink-3);line-height:1.4}
 
+/* ---------- Overlap warning (glance-14) ---------- */
+.ovw{font-style:normal;margin-right:4px;font-size:.9em}
+.ovrow .k{color:#ff9f0a}
+
 /* ---------- Lock + toast ---------- */
 #lock{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:var(--sp-5);background:var(--bg)}
 #lock form{width:100%;max-width:320px;padding:var(--sp-5);border-radius:var(--r);text-align:center}
@@ -573,7 +577,7 @@ window.addEventListener('pageshow',function(){setTimeout(settle,120)});
 document.addEventListener('focusout',function(){setTimeout(settle,180)});
 
 /* ---------- Settings ---------- */
-var APP_VERSION='glance-13';
+var APP_VERSION='glance-14';
 var DEF={v:3,mode:'auto',accent:'#5b8cff',glass:60,radius:22,weekStart:0,h24:false,winStart:7,winEnd:23,updatedAt:0,
   // Together tab: your name as Irina sees it, sharing on/off, look-ahead in weeks, shortest hang in hours,
   // hang hours, the hour she's up again after a night shift (0 = off), how far ahead your schedule is set
@@ -703,6 +707,25 @@ function dayEvents(d0){
   timed.sort(function(x,y){return x.s-y.s||x.e-y.e});
   return {timed:timed,all:all,notes:notes,a:a,b:b};
 }
+/* ---------- Overlaps (glance-14) ----------
+   Two timed events that share any time (not just touching ends) both get a ⚠️.
+   Skips all-day, day notes and hidden events. Rebuilt whenever the events or settings change (marksV). */
+var OV={}, ovAt=-1;
+function overlaps(){
+  if(ovAt===marksV)return OV; ovAt=marksV; OV={};
+  var list=EV.filter(function(e){
+    if(e.allDay||!(e.e>e.s))return false;
+    var t=typeOf(e), show=t&&t.show; return show!=='hide'&&show!=='note';
+  }).sort(function(x,y){return x.s-y.s});
+  for(var i=0;i<list.length;i++){
+    for(var j=i+1;j<list.length&&list[j].s<list[i].e;j++){
+      var x=list[i], y=list[j];
+      (OV[x.id]||(OV[x.id]=[])).push(y); (OV[y.id]||(OV[y.id]=[])).push(x);
+    }
+  }
+  return OV;
+}
+function warn(e){return overlaps()[e.id]?'<i class="ovw" title="Overlaps another event">⚠️</i>':''}
 var noteMarks={};
 function buildMarks(){
   if(marksAt===marksV)return; marksAt=marksV; marks={}; noteMarks={};
@@ -851,7 +874,7 @@ function evCards(P){ // compact tinted cards for one day (week rows + month agen
     }
     var e=it.e;
     var when=e.s<E.a?'until '+fS(e.e,true):(e.e>E.b?'from '+fS(e.s,true):(e.s===e.e?fS(e.s,true):fSRange(e.s,e.e)));
-    h+='<button class="ev'+(P.isToday&&e.e<=now?' past':'')+(e.id===P.nextId?' next':'')+'" data-id="'+esc(e.id)+'" style="--c:'+colorOf(e)+'"><span class="t">'+esc(e.title)+'</span><span class="w">'+when+'</span></button>';
+    h+='<button class="ev'+(P.isToday&&e.e<=now?' past':'')+(e.id===P.nextId?' next':'')+'" data-id="'+esc(e.id)+'" style="--c:'+colorOf(e)+'"><span class="t">'+warn(e)+esc(e.title)+'</span><span class="w">'+when+'</span></button>';
   });
   if(!E.timed.length)h+='<span class="none">'+(E.all.length?'Nothing Timed':(lastFetch||notice?'Free All Day':'Loading…'))+'</span>';
   return h;
@@ -894,7 +917,7 @@ function renderDay(dir){
       var when=e.s<E.a?'Until '+fT(e.e):(e.e>E.b?fT(e.s)+' – '+fT(e.e)+' '+WD[new Date(e.e).getDay()].slice(0,3):(e.s===e.e?fT(e.s):fRange(e.s,e.e)));
       h+='<button class="card'+(past?' past':'')+(nx?' next':'')+'" data-id="'+esc(e.id)+'" style="--c:'+c+'">'+
         (nx?'<span class="tag">'+(live?'Now':'Next')+'</span>':'')+
-        '<div class="t">'+esc(e.title)+'</div><div class="w"><span>'+when+'</span>'+(e.e>e.s?'<span>'+fDur(e.e-e.s)+'</span>':'')+'</div>'+
+        '<div class="t">'+warn(e)+esc(e.title)+'</div><div class="w"><span>'+when+'</span>'+(e.e>e.s?'<span>'+fDur(e.e-e.s)+'</span>':'')+'</div>'+
         (e.location?'<div class="loc">'+esc(e.location.split(',')[0])+'</div>':'')+'</button>';
     });
     h+='</div>';
@@ -1284,7 +1307,9 @@ function openDetail(id){
   $('detail').innerHTML='<div class="grab"></div><span class="tag" style="--c:'+c+'">'+esc(t?t.name:(e.calendar||'Event'))+'</span><h3>'+esc(e.title)+'</h3>'+
     '<div class="row"><span class="k">When</span><span class="v">'+when+'<small>'+sub+'</small></span></div>'+
     (e.location?'<div class="row"><span class="k">Where</span><span class="v">'+esc(e.location)+'</span></div>':'')+
-    (notes?'<div class="row"><span class="k">Notes</span><span class="v">'+esc(notes)+'</span></div>':'');
+    (notes?'<div class="row"><span class="k">Notes</span><span class="v">'+esc(notes)+'</span></div>':'')+
+    ((overlaps()[e.id]||[]).length?'<div class="row ovrow"><span class="k">⚠️ Overlaps</span><span class="v">'+overlaps()[e.id].map(function(o){
+      return esc(o.title)+'<small>'+(same(new Date(o.s),a)?'':WD[new Date(o.s).getDay()].slice(0,3)+' ')+fRange(o.s,o.e)+'</small>'}).join('')+'</span></div>':'');
   openSheet('detail');
 }
 $('dayBody').addEventListener('click',function(ev){var b=ev.target.closest('[data-id]');if(b)openDetail(b.dataset.id)});

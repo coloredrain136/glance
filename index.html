@@ -208,12 +208,16 @@ html.rail #toast{left:calc((100% - var(--rail)) / 2);bottom:calc(28px + var(--sa
 /* Inner screen: when there's room, three events to a line instead of two */
 html.rail #weekScroll{container-type:inline-size}
 @container (min-width:600px){html.rail .ev{flex-basis:calc(33.33% - 4px)}}
-@container (min-width:760px){html.rail .ev{flex-basis:calc(25% - 4px)}}
 /* Duo inner screen sideways (html.wide): Month shows the grid and the picked day side by side,
    sheets stay a readable width instead of stretching across the whole screen */
 html.wide #monthView{flex-direction:row;align-items:stretch;gap:var(--sp-2)}
-html.wide .mwrap{flex:0 0 min(52%,460px);align-self:flex-start;margin:0 0 0 var(--sp-4)}
-html.wide .cell{height:clamp(44px,calc((var(--app-h,100dvh) - var(--safe-t) - 150px) / 6),70px)}
+html.wide .mwrap{flex:0 0 58%;align-self:stretch;margin:0 0 var(--sp-3) var(--sp-4);display:flex;flex-direction:column;min-height:0}
+html.wide .mwrap .grid{flex:1;min-height:0;grid-auto-rows:1fr;gap:5px}
+html.wide .mwrap .grid .cell{height:auto;min-height:40px;gap:7px}
+html.wide .mwrap .cell .num{font-size:21px}
+html.wide .mwrap .cell .marks i{width:9px}
+/* glance-18: the week on the inner screen sideways is capped and centered so cards don't stretch edge to edge */
+html.wide #weekBody{max-width:700px;margin:0 auto}
 html.wide #agenda{padding-top:var(--sp-2);padding-left:var(--sp-2)}
 html.wide .sheet:not(#settings){left:0;right:var(--rail);max-width:600px;margin:0 auto}
 html.wide #settings .sec,html.wide #settings .shead{max-width:640px;margin-left:auto;margin-right:auto}
@@ -631,7 +635,7 @@ window.addEventListener('pageshow',function(){setTimeout(settle,120)});
 document.addEventListener('focusout',function(){setTimeout(settle,180)});
 
 /* ---------- Settings ---------- */
-var APP_VERSION='glance-17';
+var APP_VERSION='glance-18';
 var DEF={v:3,mode:'auto',accent:'#5b8cff',glass:60,radius:22,weekStart:0,h24:false,winStart:7,winEnd:23,updatedAt:0,
   // Together tab: your name as Irina sees it, sharing on/off, look-ahead in weeks, shortest hang in hours,
   // hang hours, the hour she's up again after a night shift (0 = off), how far ahead your schedule is set

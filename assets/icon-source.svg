@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2b2e"/><stop offset="1" stop-color="#111113"/></linearGradient>
+<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="190" x2="0" y2="840"><stop offset="0" stop-color="#8ab4ff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+<filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="20" result="b"/><feComponentTransfer in="b" result="c"><feFuncA type="linear" slope=".55"/></feComponentTransfer><feMerge><feMergeNode in="c"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="1024" height="1024" fill="url(#bg)"/><g filter="url(#glow)" fill="none" stroke="url(#g)" stroke-width="60" stroke-linecap="round" stroke-linejoin="round"><path d="M512 196 C 540 420, 600 484, 828 512 C 600 540, 540 604, 512 828 C 484 604, 424 540, 196 512 C 424 484, 484 420, 512 196 Z" fill="url(#g)" stroke="none"/><circle cx="770" cy="270" r="44" fill="url(#g)" stroke="none"/></g></svg>

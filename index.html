@@ -593,6 +593,13 @@ html.mac #tgScroll{padding-left:max(0px,calc((100% - 820px) / 2));padding-right:
 html.mac .sheet:not(#settings){left:50%;right:auto;bottom:auto;top:50%;width:min(520px,90vw);transform:translate(-50%,-46%) scale(.96);opacity:0;border-radius:24px;max-height:80vh;
   transition:transform var(--slow) var(--spring),opacity 200ms}
 html.mac .sheet:not(#settings).on{transform:translate(-50%,-50%);opacity:1}
+/* glance-21: on Mac, Settings is a page in the main area like Week / Month / Together (sidebar stays) */
+html.mac.setpage .top,html.mac.setpage #app>section{display:none!important}
+html.mac.setpage #settings{position:absolute;top:0;bottom:0;left:calc(var(--side) + 28px);right:0;width:auto;max-width:none;margin:0;
+  transform:none;transition:none;border-radius:0;background:transparent;border:0;box-shadow:none;padding:18px 20px 48px 0;overflow-y:auto;z-index:4}
+html.mac.setpage #settings .shead,html.mac.setpage #settings .sec{max-width:760px;margin-left:auto;margin-right:auto}
+html.mac.setpage #settings .shead{min-height:40px}
+html.mac.setpage #setDone{display:none}
 /* ---------- Motion (glance-17): springy, quick, and off for Reduce Motion ---------- */
 /* Screen changes: the new screen slides in from the side of the tab you came from */
 .vin-l{animation:vinL var(--slow) var(--soft) backwards}.vin-r{animation:vinR var(--slow) var(--soft) backwards}.vin{animation:vin var(--slow) var(--soft) backwards}
@@ -731,6 +738,7 @@ function shape(){
   c.toggle('wide',on&&w>=700&&w>h);
   c.toggle('short',(on||w<900)&&Math.min(h,sh,sw)<=720&&h<=720);
   var mac=!on&&w>=900, was=c.contains('mac'); c.toggle('mac',mac);
+  if(was!==mac&&typeof syncPage==='function')syncPage(mac);
   if(was!==mac&&typeof lastView!=='undefined'&&lastView!==null)setTimeout(function(){render()},0);
   if(typeof placeHL==='function')placeHL(true);
 }
@@ -754,7 +762,7 @@ window.addEventListener('pageshow',function(){setTimeout(settle,120)});
 document.addEventListener('focusout',function(){setTimeout(settle,180)});
 
 /* ---------- Settings ---------- */
-var APP_VERSION='glance-20';
+var APP_VERSION='glance-21';
 var DEF={v:3,mode:'auto',accent:'#5b8cff',glass:60,radius:22,weekStart:0,h24:false,winStart:7,winEnd:23,updatedAt:0,
   // Together tab: your name as Irina sees it, sharing on/off, look-ahead in weeks, shortest hang in hours,
   // hang hours, the hour she's up again after a night shift (0 = off), how far ahead your schedule is set
@@ -972,7 +980,7 @@ function render(dir){
   today=sod(new Date()); buildMarks();
   $('overView').hidden=view!=='week'; $('weekView').hidden=view!=='day'; $('monthView').hidden=view!=='month'; $('togetherView').hidden=view!=='together';
   var tg=view==='together';
-  [].forEach.call(document.querySelectorAll('.tab'),function(t){t.classList.toggle('on',t.dataset.tab===(view==='month'||tg?view:'week'))});
+  [].forEach.call(document.querySelectorAll('.tab'),function(t){t.classList.toggle('on',t.dataset.tab===(setPg?'settings':view==='month'||tg?view:'week'))});
   placeHL(lastView===null);
   $('prevBtn').hidden=$('nextBtn').hidden=tg; $('titleBtn').classList.toggle('flat',tg);
   var ws=weekStart(sel), we=addD(ws,6), atNow;
@@ -1247,6 +1255,7 @@ $('mini').addEventListener('click',function(ev){
   var b=ev.target.closest('button'); if(!b)return;
   if(b.dataset.mm){miniM=new Date(miniM.getFullYear(),miniM.getMonth()+(+b.dataset.mm),1);return renderSide()}
   var d=new Date(localDate(b.dataset.md)); miniM=new Date(d.getFullYear(),d.getMonth(),1);
+  if(leavePage())viewIn('settings',view==='together'?'week':view);
   if(view==='together'){view='week';wk=null}
   go(d,d>sel?1:-1);
 });
@@ -1256,7 +1265,7 @@ $('todayPill').onclick=function(){miniM=null;if(view==='together'){view='week';w
 (function(){
   var acc=0, locked=false, t=null;
   $('app').addEventListener('wheel',function(ev){
-    if(view==='together'||Math.abs(ev.deltaX)<=Math.abs(ev.deltaY)*1.2){return}
+    if(setPg||view==='together'||Math.abs(ev.deltaX)<=Math.abs(ev.deltaY)*1.2){return}
     ev.preventDefault();
     clearTimeout(t); t=setTimeout(function(){acc=0;locked=false},220);
     if(locked)return; acc+=ev.deltaX;
@@ -1608,9 +1617,10 @@ $('weekBody').addEventListener('keydown',function(ev){if(ev.key==='Enter'&&ev.ta
 $('todayBtn').onclick=function(){var tb=$('todayBtn');tb.classList.remove('bump');void tb.offsetWidth;tb.classList.add('bump');if(view==='together'){view='week';wk=null;sel=today;render();return viewIn('together','week')}go(today,sel>today?-1:1)};
 document.querySelector('.tabs').addEventListener('click',function(ev){
   var t=ev.target.closest('.tab'); if(!t)return;
-  if(t.dataset.tab==='settings'){renderSettings();return openSheet('settings')}
-  if(t.dataset.tab==='together'&&view==='together'){$('tgScroll').scrollTo({top:0,behavior:'smooth'});return}
-  var from=view; view=t.dataset.tab; wk=null; render(); if(from!==view)viewIn(from,view); // Week also works as "back" from a single day
+  if(t.dataset.tab==='settings'){if(!setPg)openSettings();return}
+  var wasPg=leavePage();
+  if(!wasPg&&t.dataset.tab==='together'&&view==='together'){$('tgScroll').scrollTo({top:0,behavior:'smooth'});return}
+  var from=wasPg?'settings':view; view=t.dataset.tab; wk=null; render(); if(from!==view)viewIn(from,view); // Week also works as "back" from a single day
   if(view==='together'){$('tgScroll').scrollTop=0;fetchPartner(false)}
 });
 $('prevBtn').onclick=function(){miniM=null;step(-1)};
@@ -1618,6 +1628,7 @@ $('nextBtn').onclick=function(){miniM=null;step(1)};
 document.addEventListener('keydown',function(ev){
   if(/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName))return;
   if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
+  if(setPg&&ev.key!=='Escape')return;
   if(ev.key==='ArrowLeft'){miniM=null;step(-1)} else if(ev.key==='ArrowRight'){miniM=null;step(1)} else if(ev.key==='Escape')closeSheets(); else if((ev.key==='t'||ev.key==='T')&&isMac())$('todayPill').click();
 });
 function swipe(el,onX,onPull){
@@ -1656,8 +1667,28 @@ function openDetail(id){
   openSheet('detail');
 }
 $('dayBody').addEventListener('click',function(ev){var b=ev.target.closest('[data-id]');if(b)openDetail(b.dataset.id)});
+/* Settings: a pop-up sheet on iPhone / Duo, a page in the main area on Mac (glance-21) */
+var setPg=false;
+function setPageMode(on){setPg=on;document.documentElement.classList.toggle('setpage',on)}
+function openSettings(){
+  renderSettings();
+  if(!isMac())return openSheet('settings');
+  var el=$('settings'); setPageMode(true); el.classList.add('on'); el.setAttribute('aria-hidden','false'); el.scrollTop=0;
+  render(); el.classList.remove('vin','vin-l','vin-r'); void el.offsetWidth; el.classList.add('vin-l');
+}
+function leavePage(){ // back to the calendar from the Settings page; no slide-down on the way out
+  if(!setPg)return false;
+  var el=$('settings'); el.style.transition='none'; setPageMode(false);
+  el.classList.remove('on','vin','vin-l','vin-r'); el.setAttribute('aria-hidden','true');
+  void el.offsetWidth; el.style.transition=''; return true;
+}
+function syncPage(mac){ // window crossed the Mac width while Settings was open
+  var el=$('settings'); if(!el||!el.classList.contains('on'))return;
+  if(!mac&&setPg){setPageMode(false);$('scrim').classList.add('on')}
+  else if(mac&&!setPg){setPageMode(true);$('scrim').classList.remove('on')}
+}
 function openSheet(id){$('scrim').classList.add('on');$(id).classList.add('on');$(id).setAttribute('aria-hidden','false');$(id).scrollTop=0}
-function closeSheets(){$('scrim').classList.remove('on');['detail','settings'].forEach(function(id){$(id).classList.remove('on');$(id).setAttribute('aria-hidden','true')})}
+function closeSheets(){if(setPg&&!$('detail').classList.contains('on')){leavePage();render();viewIn('settings',view);return}$('scrim').classList.remove('on');['detail','settings'].forEach(function(id){$(id).classList.remove('on');$(id).setAttribute('aria-hidden','true')})}
 $('scrim').onclick=closeSheets;
 (function(){var y0=null,el=$('detail');
   el.addEventListener('touchstart',function(ev){y0=el.scrollTop<=0?ev.touches[0].clientY:null},{passive:true});
@@ -1703,7 +1734,7 @@ function renderSettings(){
     if(seen[e.title])return; seen[e.title]=1;
     var ty=typeOf(e); if(ty)(hits[ty.id]||(hits[ty.id]=[])).push(e.title); else if(!GCOL[e.colorId])loose.push(e.title);
   });
-  h+='<div class="sec"><h4>Event Colors</h4><p class="hint" style="margin:0 4px 10px">If you set a color on an event in Google Calendar, Glance uses that. Everything else gets its color from words in its title: Glance checks these from the top down and uses the first one that fits.</p>'+
+  h+='<div class="sec"><h4>Event Colors</h4><p class="hint" style="margin:0 4px 10px">Glance colors each event by the words in its title. It checks these from the top down and uses the first one that fits.</p>'+
     '<div class="box" id="types">'+S.types.map(function(t,i){
     var m=hits[t.id]||[], show=t.show||'card';
     return '<div class="type" data-i="'+i+'"><div class="a"><input type="color" value="'+esc(t.color)+'" data-f="color" aria-label="Color"><input type="text" class="nm" value="'+esc(t.name)+'" data-f="name" placeholder="Name" aria-label="Name">'+
@@ -1715,7 +1746,7 @@ function renderSettings(){
   }).join('')+'<button class="act" id="addType">Add a Color</button></div>'+
     '<p class="hint">A day note is a small marker on the day instead of an event card. It doesn\'t count toward events or free time, and the Together tab doesn\'t treat it as busy.</p>'+
     (loose.length?'<h4 style="margin:18px 4px 8px;font-size:14px;font-weight:600;color:var(--ink-2)">Titles With No Color Yet</h4><div class="box"><div class="unm">'+loose.slice(0,12).map(function(x){return '<button data-unm="'+esc(x)+'">'+esc(x)+'</button>'}).join('')+'</div></div>'+
-      '<p class="hint">These show the color set on the event in Google Calendar. If the event has none, they use your accent color, because the calendar\'s own color doesn\'t come through. Tap a title to give it a color here.</p>':'')+'</div>';
+      '<p class="hint">None of your title words match these yet, so they use your accent color. Glance can\'t see colors set in Google Calendar. Tap a title to give it a color here.</p>':'')+'</div>';
   var stTxt=ptState==='ok'||(!ptState&&PT)?'Connected to Nova'+(PT?' · '+ago(PT.at):''):ptState==='not_setup'?'Not Set Up Yet':ptState==='not_ready'?'Waiting on Nova\'s Update':ptState?'Can\'t Reach Nova Right Now':'Checking…';
   var slOpts=[[0,'Off'],[11,'11 AM'],[12,'Noon'],[13,'1 PM'],[14,'2 PM'],[15,'3 PM'],[16,'4 PM']].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===S.tgSleep?' selected':'')+'>'+o[1]+'</option>'}).join('');
   h+='<div class="sec"><h4>Together</h4><div class="box">'+

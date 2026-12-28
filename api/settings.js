@@ -1,17 +1,12 @@
 // Glance — settings sync. Checks the passcode, then reads/writes one row in
 // Supabase (glance_settings). The Supabase secret key never reaches the browser.
-const crypto = require('crypto');
-
-function safeEqual(a, b) {
-  const x = Buffer.from(String(a || '')), y = Buffer.from(String(b || ''));
-  return x.length === y.length && crypto.timingSafeEqual(x, y);
-}
+const G = require('./_lib/glance');
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const pass = process.env.GLANCE_PASSCODE;
   if (!pass) return res.status(503).json({ error: 'not_configured' });
-  if (!safeEqual(req.headers['x-glance-key'], pass)) return res.status(401).json({ error: 'bad_passcode' });
+  if (!(await G.passOk(req, res, pass))) return;
 
   const url = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
   const key = process.env.SUPABASE_SECRET_KEY;

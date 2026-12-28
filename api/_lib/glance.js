@@ -1,12 +1,26 @@
 // Glance — shared server helpers (glance-8). Files under api/_lib are not routes; Vercel bundles them
 // into the functions that require them.
 const crypto = require('crypto');
+const { lockedFor, wrongTry, rightTry, waitText } = require('./lockout');
 
 const TZ = process.env.TIMEZONE || 'America/Detroit';
 
 function safeEqual(a, b) {
   const x = Buffer.from(String(a || '')), y = Buffer.from(String(b || ''));
   return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+
+// Passcode check for every signed-in route. Sends the answer itself when it isn't right.
+async function passOk(req, res, pass) {
+  const got = String(req.headers['x-glance-key'] || '').trim();
+  let wait = await lockedFor(req);
+  if (!wait) {
+    if (safeEqual(got, String(pass).trim())) { await rightTry(req); return true; }
+    await new Promise((r) => setTimeout(r, 400));
+    wait = await wrongTry(req, got);
+  }
+  res.status(wait ? 429 : 401).json(wait ? { error: 'wait', message: waitText(wait) } : { error: 'bad_passcode' });
+  return false;
 }
 
 /* ---------- Google (read-only service account) ---------- */
@@ -194,6 +208,6 @@ function addDays(s, n) {
 }
 
 module.exports = {
-  TZ, safeEqual, loadAccount, calendarIds, getToken, listEvents, googleError,
+  TZ, safeEqual, passOk, loadAccount, calendarIds, getToken, listEvents, googleError,
   supabase, readSettings, DEFAULT_TYPES, GCOL, typeOf, tgOf, wall, dayStartUTC, localInstant, addDays
 };

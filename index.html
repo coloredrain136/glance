@@ -469,6 +469,7 @@ select,input[type=text],input[type=password]{font:inherit;color:var(--ink);backg
 .ovrow .k{color:#ff9f0a}
 
 /* ---------- Lock + toast ---------- */
+.vh{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;opacity:0;pointer-events:none}
 #lock{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:var(--sp-5);background:var(--bg)}
 #lock form{width:100%;max-width:320px;padding:var(--sp-5);border-radius:var(--r);text-align:center}
 #lock h2{font:700 30px var(--display);margin:0 0 4px;letter-spacing:-.02em}
@@ -685,7 +686,8 @@ html.mac.setpage #setDone{display:none}
   <form class="glass" id="lockForm">
     <h2>Glance</h2>
     <p>Enter your passcode to load the calendar on this device.</p>
-    <input id="lockIn" type="password" autocomplete="current-password" placeholder="Passcode" aria-label="Passcode">
+    <input class="vh" type="text" name="username" autocomplete="username" value="Glance" readonly tabindex="-1" aria-hidden="true">
+    <input id="lockIn" name="password" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Passcode" aria-label="Passcode">
     <button type="submit">Unlock</button>
     <div id="lockErr"></div>
   </form>
@@ -762,7 +764,7 @@ window.addEventListener('pageshow',function(){setTimeout(settle,120)});
 document.addEventListener('focusout',function(){setTimeout(settle,180)});
 
 /* ---------- Settings ---------- */
-var APP_VERSION='glance-21';
+var APP_VERSION='glance-22';
 var DEF={v:3,mode:'auto',accent:'#5b8cff',glass:60,radius:22,weekStart:0,h24:false,winStart:7,winEnd:23,updatedAt:0,
   // Together tab: your name as Irina sees it, sharing on/off, look-ahead in weeks, shortest hang in hours,
   // hang hours, the hour she's up again after a night shift (0 = off), how far ahead your schedule is set
@@ -935,6 +937,7 @@ function api(path,opt){
   return fetch(path,opt).then(function(r){
     return r.json().catch(function(){return {}}).then(function(j){
       if(r.status===401){lock('Wrong passcode. Try again.');throw new Error('locked')}
+      if(r.status===429){lock(j.message||'Too many wrong tries. Try again later.');throw new Error('locked')}
       if(!r.ok){var e=new Error(j.message||('Server error '+r.status));e.server=true;throw e}
       return j;
     });

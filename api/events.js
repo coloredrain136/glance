@@ -9,7 +9,7 @@ module.exports = async (req, res) => {
   const cals = G.calendarIds();
 
   if (!pass) return res.status(503).json({ error: 'not_configured', message: 'Server not configured: GLANCE_PASSCODE is missing. Add it in Vercel, then Redeploy.' });
-  if (!G.safeEqual(req.headers['x-glance-key'], pass)) return res.status(401).json({ error: 'bad_passcode' });
+  if (!(await G.passOk(req, res, pass))) return;
   if (!acct) return res.status(503).json({ error: 'not_configured', message: 'Server not configured: GOOGLE_SERVICE_ACCOUNT_JSON is missing or is not the full JSON key file. Fix it in Vercel, then Redeploy.' });
   if (!cals.length) return res.status(503).json({ error: 'not_configured', message: 'Server not configured: GOOGLE_CALENDAR_ID is missing. Add it in Vercel, then Redeploy.' });
 

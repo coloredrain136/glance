@@ -14,7 +14,7 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const pass = process.env.GLANCE_PASSCODE;
   if (!pass) return res.status(503).json({ error: 'not_configured' });
-  if (!G.safeEqual(req.headers['x-glance-key'], pass)) return res.status(401).json({ error: 'bad_passcode' });
+  if (!(await G.passOk(req, res, pass))) return;
 
   const base = (process.env.PARTNER_URL || '').trim().replace(/\/+$/, '');
   const key = process.env.SHARE_KEY;
